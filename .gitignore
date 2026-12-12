@@ -22,3 +22,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Database
+database/*.db
+database/*.sqlite
+database/*.sqlite3
