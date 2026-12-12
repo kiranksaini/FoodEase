@@ -1,0 +1,106 @@
+{% extends "base.html" %} {% block title %}{{ restaurant.name }} - FoodEase{%
+endblock %} {% block content %}
+
+<div class="restaurant-menu-page">
+	<!-- Restaurant Header -->
+	<div class="restaurant-header">
+		<div class="restaurant-header-content">
+			<h1>{{ restaurant.name }}</h1>
+
+			<p class="restaurant-description">{{ restaurant.description }}</p>
+
+			<div class="restaurant-info">
+				<span>⭐ {{ restaurant.rating }}</span>
+				<span>🕒 {{ restaurant.delivery_time }}</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- Flash Messages -->
+	{% with messages = get_flashed_messages(with_categories=true) %} {% if
+	messages %} {% for category, message in messages %}
+	<div class="alert alert-{{ category }}">{{ message }}</div>
+	{% endfor %} {% endif %} {% endwith %}
+
+	<!-- Menu Section -->
+	<div class="restaurant-menu-section">
+		<div class="menu-heading">
+			<h2>🍴 Explore Our Menu</h2>
+			<p>Discover delicious dishes prepared just for you!</p>
+		</div>
+
+		<div class="food-grid">
+			{% for food in food_items %}
+
+			<div class="food-card">
+				<div class="food-image-container">
+					{% if food.image %}
+
+					<img
+						src="{% if food.image.startswith('http://') or food.image.startswith('https://') %}{{ food.image }}{% elif food.image.startswith('images/') %}{{ url_for('static', filename=food.image) }}{% else %}{{ url_for('static', filename='images/' + food.image) }}{% endif %}"
+						alt="{{ food.name }}"
+						class="food-image"
+						onerror="
+							this.style.display = 'none';
+							this.nextElementSibling.style.display = 'flex';
+						"
+					/>
+
+					<div class="food-image-placeholder" style="display: none">🍽️</div>
+
+					{% else %}
+
+					<div class="food-image-placeholder">🍽️</div>
+
+					{% endif %}
+				</div>
+
+				<div class="food-card-content">
+					<div class="food-title-row">
+						<h3>{{ food.name }}</h3>
+
+						{% if food.is_vegetarian %}
+						<span class="veg-badge">🌱 Veg</span>
+						{% endif %}
+					</div>
+
+					<p class="food-description">{{ food.description }}</p>
+
+					<div class="food-card-bottom">
+						<strong class="food-price">
+							₹{{ "%.2f"|format(food.price) }}
+						</strong>
+
+						<form
+							method="POST"
+							action="{{ url_for('customer.add_to_cart', food_id=food.id) }}"
+						>
+							<button type="submit" class="add-to-cart-button">
+								🛒 Add to Cart
+							</button>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			{% else %}
+
+			<div class="empty-menu">
+				<span>🍽️</span>
+				<h3>No food items available</h3>
+				<p>Please check back later!</p>
+			</div>
+
+			{% endfor %}
+		</div>
+
+		<!-- Cart Button -->
+		<div class="menu-cart-section">
+			<a href="{{ url_for('customer.view_cart') }}" class="view-cart-button">
+				🛒 View My Cart
+			</a>
+		</div>
+	</div>
+</div>
+
+{% endblock %}

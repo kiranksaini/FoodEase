@@ -1,0 +1,172 @@
+{% extends "base.html" %} {% block title %}Add Food Item - FoodEase{% endblock
+%} {% block content %}
+
+<link
+	rel="stylesheet"
+	href="{{ url_for('static', filename='css/admin.css') }}"
+/>
+
+<div class="admin-container">
+	<div class="admin-header">
+		<h1>Add New Food Item</h1>
+		<p>Add delicious food options to your FoodEase restaurants.</p>
+		<span class="admin-badge">Administrator</span>
+	</div>
+
+	<div class="admin-card">
+		<div class="admin-section-heading">
+			<h2>Food Item Details</h2>
+		</div>
+
+		<form method="POST">
+			<!-- Food Name -->
+
+			<div class="form-group">
+				<label>Food Name *</label>
+
+				<input
+					type="text"
+					name="name"
+					placeholder="Example: Margherita Pizza"
+					required
+				/>
+			</div>
+
+			<!-- Description -->
+
+			<div class="form-group">
+				<label>Description</label>
+
+				<textarea
+					name="description"
+					rows="4"
+					placeholder="Enter food description"
+				></textarea>
+			</div>
+
+			<!-- Price -->
+
+			<div class="form-group">
+				<label>Price (₹) *</label>
+
+				<input
+					type="number"
+					name="price"
+					placeholder="Enter price"
+					min="0.01"
+					step="0.01"
+					required
+				/>
+			</div>
+
+			<!-- Food Image -->
+
+			<div class="form-group">
+				<label>Food Image URL or Local Image Path</label>
+
+				<input
+					type="text"
+					name="image"
+					id="foodImage"
+					placeholder="Paste image URL or enter images/pizza.jpg"
+				/>
+
+				<small>
+					You can paste an online image URL or enter a local image path from
+					your static folder.
+				</small>
+
+				<div style="margin-top: 12px">
+					<img
+						id="imagePreview"
+						src=""
+						alt="Food Preview"
+						style="
+							display: none;
+							width: 180px;
+							height: 130px;
+							object-fit: cover;
+							border-radius: 10px;
+							border: 1px solid #ddd;
+						"
+					/>
+				</div>
+			</div>
+
+			<!-- Restaurant -->
+
+			<div class="form-group">
+				<label>Select Restaurant *</label>
+
+				<select name="restaurant_id" required>
+					<option value="">Choose Restaurant</option>
+
+					{% for restaurant in restaurants %}
+					<option value="{{ restaurant.id }}">{{ restaurant.name }}</option>
+					{% endfor %}
+				</select>
+			</div>
+
+			<!-- Category -->
+
+			<div class="form-group">
+				<label>Select Category *</label>
+
+				<select name="category_id" required>
+					<option value="">Choose Category</option>
+
+					{% for category in categories %}
+					<option value="{{ category.id }}">{{ category.name }}</option>
+					{% endfor %}
+				</select>
+			</div>
+
+			<!-- Vegetarian -->
+
+			<div class="form-group">
+				<label>
+					<input type="checkbox" name="is_vegetarian" checked />
+					Vegetarian Food
+				</label>
+			</div>
+
+			<!-- Buttons -->
+
+			<button type="submit" class="admin-btn">Add Food Item</button>
+
+			<a href="{{ url_for('admin.food_items') }}" class="admin-btn"> Cancel </a>
+		</form>
+	</div>
+</div>
+
+<!-- Image Preview Script -->
+
+<script>
+	const foodImage = document.getElementById("foodImage");
+	const imagePreview = document.getElementById("imagePreview");
+
+	function getImageURL(imagePath) {
+		if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
+			return imagePath;
+		}
+
+		return "{{ url_for('static', filename='') }}" + imagePath;
+	}
+
+	foodImage.addEventListener("input", function () {
+		const imagePath = this.value.trim();
+
+		if (imagePath) {
+			imagePreview.src = getImageURL(imagePath);
+			imagePreview.style.display = "block";
+		} else {
+			imagePreview.style.display = "none";
+		}
+	});
+
+	imagePreview.addEventListener("error", function () {
+		this.style.display = "none";
+	});
+</script>
+
+{% endblock %}

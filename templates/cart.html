@@ -1,0 +1,110 @@
+{% extends "base.html" %} {% block title %}My Cart - FoodEase{% endblock %} {%
+block content %}
+
+<div class="cart-container">
+	<h1 class="cart-title">🛒 My Shopping Cart</h1>
+
+	<!-- FLASH MESSAGES -->
+
+	{% with messages = get_flashed_messages(with_categories=true) %} {% if
+	messages %} {% for category, message in messages %}
+
+	<div class="cart-message">{{ message }}</div>
+
+	{% endfor %} {% endif %} {% endwith %} {% if cart_items %}
+
+	<!-- CART ITEMS -->
+
+	{% for item in cart_items %}
+
+	<div class="cart-item">
+		<div class="food-details">
+			<h3>{{ item.food.name }}</h3>
+
+			<p>Restaurant: {{ item.food.restaurant.name }}</p>
+
+			<p>Price per item: ₹{{ "%.2f"|format(item.food.price) }}</p>
+
+			<p>
+				Item total:
+				<strong> ₹{{ "%.2f"|format(item.item_total) }} </strong>
+			</p>
+
+			<!-- UPDATE QUANTITY FORM -->
+
+			<form
+				class="quantity-form"
+				method="POST"
+				action="{{ url_for('customer.update_cart', food_id=item.food.id) }}"
+			>
+				<label for="quantity-{{ item.food.id }}"> Quantity: </label>
+
+				<input
+					id="quantity-{{ item.food.id }}"
+					type="number"
+					name="quantity"
+					min="0"
+					max="99"
+					value="{{ item.quantity }}"
+					required
+				/>
+
+				<button type="submit" class="cart-button update-button">Update</button>
+			</form>
+		</div>
+
+		<!-- REMOVE ITEM FORM -->
+
+		<form
+			method="POST"
+			action="{{ url_for('customer.remove_from_cart', food_id=item.food.id) }}"
+		>
+			<button type="submit" class="cart-button remove-button">Remove</button>
+		</form>
+	</div>
+
+	{% endfor %}
+
+	<!-- CART SUMMARY -->
+
+	<div class="cart-summary">
+		<p>
+			Total food items:
+			<strong>{{ total_items }}</strong>
+		</p>
+
+		<h2>Subtotal: ₹{{ "%.2f"|format(subtotal) }}</h2>
+
+		<p>Delivery charges and final total will be calculated at checkout.</p>
+
+		<!-- CONTINUE SHOPPING -->
+
+		<a href="{{ url_for('customer.explore') }}" class="continue-button">
+			Continue Shopping
+		</a>
+
+		<!-- PROCEED TO CHECKOUT -->
+
+		<a href="{{ url_for('customer.checkout') }}" class="checkout-button">
+			Proceed to Checkout →
+		</a>
+	</div>
+
+	{% else %}
+
+	<!-- EMPTY CART -->
+
+	<div class="empty-cart">
+		<h2>Your cart is empty! 🛒</h2>
+
+		<p>You haven't added any delicious food yet.</p>
+
+		<a href="{{ url_for('customer.explore') }}" class="continue-button">
+			Explore Food →
+		</a>
+	</div>
+
+	{% endif %}
+</div>
+
+{% endblock %}

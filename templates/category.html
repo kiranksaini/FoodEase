@@ -1,0 +1,58 @@
+{% extends "base.html" %} {% block title %}{{ category.name }} - FoodEase{%
+endblock %} {% block content %}
+
+<div class="page-container">
+	<h1>{{ category.name }}</h1>
+
+	{% if category.description %}
+	<p>{{ category.description }}</p>
+	{% endif %}
+
+	<div class="food-grid">
+		{% for food in food_items %}
+
+		<div class="food-card">
+			{% if food.image %} {% if food.image.startswith('http://') or
+			food.image.startswith('https://') %}
+
+			<img src="{{ food.image }}" alt="{{ food.name }}" />
+
+			{% elif food.image.startswith('images/') %}
+
+			<img
+				src="{{ url_for('static', filename=food.image) }}"
+				alt="{{ food.name }}"
+			/>
+
+			{% else %}
+
+			<img
+				src="{{ url_for('static', filename='images/' + food.image) }}"
+				alt="{{ food.name }}"
+			/>
+
+			{% endif %} {% endif %}
+
+			<h3>{{ food.name }}</h3>
+
+			<p>{{ food.description }}</p>
+
+			<strong>₹{{ "%.2f"|format(food.price) }}</strong>
+
+			<form
+				action="{{ url_for('customer.add_to_cart', food_id=food.id) }}"
+				method="POST"
+			>
+				<button type="submit" class="add-to-cart-btn">🛒 Add to Cart</button>
+			</form>
+		</div>
+
+		{% else %}
+
+		<p>No food items available in this category.</p>
+
+		{% endfor %}
+	</div>
+</div>
+
+{% endblock %}

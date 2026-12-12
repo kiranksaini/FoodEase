@@ -1,0 +1,244 @@
+{% extends "base.html" %} {% block title %}My Profile - FoodEase{% endblock %}
+{% block content %}
+
+<div class="profile-wrapper">
+	<!-- PAGE HEADING -->
+
+	<div class="profile-heading">
+		<h1>My Account</h1>
+
+		<p>Manage your FoodEase account and orders.</p>
+	</div>
+
+	<div class="profile-layout">
+		<!-- SIDEBAR -->
+
+		<aside class="profile-sidebar">
+			<div class="profile-user">
+				<div class="profile-avatar">
+					{% if customer.profile_image %}
+
+					<img
+						src="{{ url_for('static', filename='uploads/profile_pictures/' ~ customer.profile_image) }}"
+						alt="Profile Picture"
+					/>
+
+					{% else %} {{ customer.name[0]|upper if customer.name else 'U' }} {%
+					endif %}
+				</div>
+
+				<form
+					action="{{ url_for('customer.upload_profile_picture') }}"
+					method="POST"
+					enctype="multipart/form-data"
+					class="profile-picture-form"
+				>
+					<input
+						type="file"
+						name="profile_image"
+						accept=".jpg,.jpeg,.png,.webp"
+						required
+					/>
+
+					<button type="submit">📷 Upload Picture</button>
+				</form>
+
+				<h3>{{ customer.name }}</h3>
+
+				<p>{{ customer.email }}</p>
+			</div>
+
+			<nav class="profile-menu">
+				<a href="{{ url_for('customer.profile') }}" class="active">
+					👤 My Profile
+				</a>
+
+				<a href="{{ url_for('customer.my_orders') }}"> 📦 My Orders </a>
+
+				<a href="{{ url_for('customer.explore') }}"> 🍔 Explore Restaurants </a>
+
+				<a href="{{ url_for('customer.view_cart') }}"> 🛒 My Cart </a>
+
+				<a href="{{ url_for('auth.logout') }}"> 🚪 Logout </a>
+			</nav>
+		</aside>
+
+		<!-- MAIN CONTENT -->
+
+		<main class="profile-content">
+			<!-- WELCOME CARD -->
+
+			<div class="welcome-card">
+				<h2>Hello, {{ customer.name }}! 👋</h2>
+
+				<p>
+					Welcome to your FoodEase dashboard. Manage your personal information
+					and keep track of your delicious orders.
+				</p>
+			</div>
+
+			<!-- ORDER STATISTICS -->
+
+			<div class="stats-grid">
+				<div class="stat-card">
+					<h2>{{ total_orders }}</h2>
+
+					<p>Total Orders</p>
+				</div>
+
+				<div class="stat-card">
+					<h2>{{ pending_orders }}</h2>
+
+					<p>Pending Orders</p>
+				</div>
+
+				<div class="stat-card">
+					<h2>{{ completed_orders }}</h2>
+
+					<p>Completed Orders</p>
+				</div>
+			</div>
+
+			<!-- PERSONAL INFORMATION -->
+
+			<div class="info-card">
+				<div class="section-heading">
+					<h3>Personal Information</h3>
+
+					<a href="{{ url_for('customer.edit_profile') }}" class="view-all">
+						✏️ Edit Profile
+					</a>
+				</div>
+
+				<div class="info-grid">
+					<div class="info-item">
+						<label>Full Name</label>
+
+						<p>{{ customer.name }}</p>
+					</div>
+
+					<div class="info-item">
+						<label>Email Address</label>
+
+						<p>{{ customer.email }}</p>
+					</div>
+
+					<div class="info-item">
+						<label>Account Type</label>
+
+						<p>{{ customer.role|title }}</p>
+					</div>
+
+					<div class="info-item">
+						<label>Email Verification</label>
+
+						{% if customer.email_verified %}
+
+						<p class="verified">✓ Verified</p>
+
+						{% else %}
+
+						<p class="not-verified">✕ Not Verified</p>
+
+						{% endif %}
+					</div>
+
+					<div class="info-item">
+						<label>Member Since</label>
+
+						<p>
+							{{ customer.created_at.strftime('%d %B %Y') if customer.created_at
+							else 'Not available' }}
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<!-- DELIVERY ADDRESS -->
+
+			<div class="info-card">
+				<div class="section-heading">
+					<h3>📍 Saved Delivery Address</h3>
+				</div>
+
+				<div class="address-box">
+					{% if customer.saved_address %} {{ customer.saved_address }} {% else
+					%} No delivery address saved yet. {% endif %}
+				</div>
+			</div>
+
+			<!-- RECENT ORDERS -->
+
+			<div class="info-card">
+				<div class="section-heading">
+					<h3>Recent Orders</h3>
+
+					<a href="{{ url_for('customer.my_orders') }}" class="view-all">
+						View All →
+					</a>
+				</div>
+
+				{% if recent_orders %}
+
+				<div class="orders-table-wrapper">
+					<table class="orders-table">
+						<thead>
+							<tr>
+								<th>Order ID</th>
+
+								<th>Date</th>
+
+								<th>Amount</th>
+
+								<th>Status</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							{% for order in recent_orders %}
+
+							<tr>
+								<td>#{{ order.id }}</td>
+
+								<td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+
+								<td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+
+								<td>
+									<span
+										class="status {% if order.status|lower == 'pending' %} pending {% elif order.status|lower == 'completed' %} completed {% elif order.status|lower == 'cancelled' %} cancelled {% else %} other {% endif %}"
+									>
+										{{ order.status }}
+									</span>
+								</td>
+							</tr>
+
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+
+				{% else %}
+
+				<div class="empty-orders">
+					<h3>No Orders Yet! 🍔</h3>
+
+					<p>
+						You haven't placed any orders. Explore restaurants and order your
+						favourite food!
+					</p>
+
+					<br />
+
+					<a href="{{ url_for('customer.explore') }}" class="view-all">
+						Explore Restaurants →
+					</a>
+				</div>
+
+				{% endif %}
+			</div>
+		</main>
+	</div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Edit Food Item - FoodEase{% endblock %}
+{% block content %}
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin.css') }}"
+/>
+
+<div class="admin-container">
+
+    <div class="admin-header">
+        <h1>Edit Food Item</h1>
+        <p>Update food details in your FoodEase restaurants.</p>
+        <span class="admin-badge">Administrator</span>
+    </div>
+
+    <div class="admin-card">
+
+        <div class="admin-section-heading">
+            <h2>Update Food Item Details</h2>
+        </div>
+
+        <form method="POST">
+
+            <!-- Food Name -->
+
+            <div class="form-group">
+                <label>Food Name *</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ food_item.name }}"
+                    placeholder="Enter food name"
+                    required
+                />
+            </div>
+
+            <!-- Description -->
+
+            <div class="form-group">
+                <label>Description</label>
+
+                <textarea
+                    name="description"
+                    rows="4"
+                    placeholder="Enter food description"
+                >{{ food_item.description or '' }}</textarea>
+            </div>
+
+            <!-- Price -->
+
+            <div class="form-group">
+                <label>Price (₹) *</label>
+
+                <input
+                    type="number"
+                    name="price"
+                    value="{{ food_item.price }}"
+                    min="0.01"
+                    step="0.01"
+                    required
+                />
+            </div>
+
+            <!-- Food Image -->
+
+            <div class="form-group">
+                <label>Food Image URL or Local Image Path</label>
+
+                <input
+                    type="text"
+                    name="image"
+                    id="foodImage"
+                    value="{{ food_item.image or '' }}"
+                    placeholder="Paste image URL or enter images/pizza.jpg"
+                />
+
+                <small>
+                    Paste an online image URL or enter a local image path.
+                    Leave the existing value unchanged to keep the current image.
+                </small>
+
+                <div style="margin-top: 12px">
+
+                    <img
+                        id="imagePreview"
+                        src=""
+                        alt="Food Preview"
+                        style="
+                            display: none;
+                            width: 180px;
+                            height: 130px;
+                            object-fit: cover;
+                            border-radius: 10px;
+                            border: 1px solid #ddd;
+                        "
+                    />
+
+                </div>
+            </div>
+
+            <!-- Restaurant -->
+
+            <div class="form-group">
+                <label>Select Restaurant *</label>
+
+                <select name="restaurant_id" required>
+
+                    {% for restaurant in restaurants %}
+
+                    <option
+                        value="{{ restaurant.id }}"
+                        {{ 'selected' if restaurant.id == food_item.restaurant_id else '' }}
+                    >
+                        {{ restaurant.name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <!-- Category -->
+
+            <div class="form-group">
+                <label>Select Category *</label>
+
+                <select name="category_id" required>
+
+                    {% for category in categories %}
+
+                    <option
+                        value="{{ category.id }}"
+                        {{ 'selected' if category.id == food_item.category_id else '' }}
+                    >
+                        {{ category.name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <!-- Vegetarian -->
+
+            <div class="form-group">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="is_vegetarian"
+                        {% if food_item.is_vegetarian %}checked{% endif %}
+                    />
+                    Vegetarian Food
+                </label>
+            </div>
+
+            <!-- Buttons -->
+
+            <button type="submit" class="admin-btn">
+                Save Changes
+            </button>
+
+            <a
+                href="{{ url_for('admin.food_items') }}"
+                class="admin-btn"
+            >
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Image Preview Script -->
+
+<script>
+    const foodImage = document.getElementById("foodImage");
+    const imagePreview = document.getElementById("imagePreview");
+
+    function getImageURL(imagePath) {
+
+        if (
+            imagePath.startsWith("http://") ||
+            imagePath.startsWith("https://")
+        ) {
+            return imagePath;
+        }
+
+        return "{{ url_for('static', filename='') }}" + imagePath;
+    }
+
+    function updateImagePreview() {
+
+        const imagePath = foodImage.value.trim();
+
+        if (imagePath) {
+            imagePreview.src = getImageURL(imagePath);
+            imagePreview.style.display = "block";
+        } else {
+            imagePreview.style.display = "none";
+        }
+
+    }
+
+    foodImage.addEventListener("input", updateImagePreview);
+
+    imagePreview.addEventListener("error", function () {
+        this.style.display = "none";
+    });
+
+    updateImagePreview();
+</script>
+
+{% endblock %}

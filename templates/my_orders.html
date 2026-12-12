@@ -1,0 +1,74 @@
+{% extends "base.html" %} {% block title %}My Orders | FoodEase{% endblock %} {%
+block content %}
+
+<div class="orders-container">
+	<div class="orders-heading">
+		<h1>My Orders</h1>
+		<p>Track and view all your previous orders.</p>
+	</div>
+
+	{% if orders_data %} {% for data in orders_data %} {% set order = data.order
+	%}
+
+	<div class="order-card">
+		<div class="order-header">
+			<div>
+				<h3>Order #{{ order.id }}</h3>
+
+				<div class="order-date">
+					{{ order.created_at.strftime('%d %B %Y, %I:%M %p') }}
+				</div>
+			</div>
+
+			<span class="order-status"> {{ order.status }} </span>
+		</div>
+
+		<h4>Ordered Items</h4>
+
+		<div class="order-items">
+			{% for item in data.items_list %}
+
+			<div class="order-item">
+				<span> {{ item.name }} × {{ item.quantity }} </span>
+
+				<span> ₹{{ "%.2f"|format(item.subtotal) }} </span>
+			</div>
+
+			{% endfor %}
+		</div>
+
+		<div class="order-details">
+			<strong>Delivery Address:</strong>
+			{{ order.delivery_address }}<br />
+
+			<strong>Phone:</strong>
+			{{ order.phone }}<br />
+
+			<strong>Payment Method:</strong>
+			{{ order.payment_method }}<br />
+
+			<strong>Payment Status:</strong>
+			{{ order.payment_status }}
+		</div>
+
+		<div class="order-total">
+			Total: ₹{{ "%.2f"|format(order.total_amount) }}
+		</div>
+	</div>
+
+	{% endfor %} {% else %}
+
+	<div class="empty-orders">
+		<h2>No Orders Yet!</h2>
+
+		<p>You haven't placed any orders. Start exploring delicious food.</p>
+
+		<a href="{{ url_for('customer.explore') }}" class="explore-btn">
+			Explore Food
+		</a>
+	</div>
+
+	{% endif %}
+</div>
+
+{% endblock %}

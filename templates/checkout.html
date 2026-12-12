@@ -1,0 +1,88 @@
+{% extends "base.html" %} {% block title %}Checkout - FoodEase{% endblock %} {%
+block content %}
+
+<div class="checkout-container">
+	<h1 class="checkout-title">Complete Your Order 🛒</h1>
+
+	<div class="checkout-grid">
+		<!-- CUSTOMER DETAILS -->
+
+		<div class="checkout-box">
+			<h2>Delivery Details</h2>
+
+			<form method="POST">
+				<label>Customer Name</label>
+				<input
+					type="text"
+					name="customer_name"
+					value="{{ customer.name }}"
+					required
+				/>
+
+				<label>Email Address</label>
+				<input
+					type="email"
+					name="customer_email"
+					value="{{ customer.email }}"
+					required
+				/>
+
+				<label>Phone Number</label>
+				<input
+					type="tel"
+					name="phone"
+					pattern="[0-9]{10,15}"
+					minlength="10"
+					maxlength="15"
+					placeholder="Enter phone number"
+					required
+				/>
+
+				<label>Delivery Address</label>
+				<textarea
+					name="delivery_address"
+					rows="4"
+					placeholder="House number, street, city, state, PIN code"
+					required
+				>
+                  {{ customer.saved_address or '' }}</textarea
+				>
+
+				<label>Payment Method</label>
+
+				<select name="payment_method" required>
+					<option value="Cash on Delivery">Cash on Delivery</option>
+					<option value="Online Payment">Online Payment (Razorpay)</option>
+				</select>
+
+				<button type="submit" class="place-order-btn">Place Order</button>
+			</form>
+		</div>
+
+		<!-- ORDER SUMMARY -->
+
+		<div class="checkout-box">
+			<h2>Order Summary</h2>
+
+			{% for item in cart_items %}
+
+			<div class="order-row">
+				<div>
+					<strong>{{ item.food.name }}</strong>
+					<br />
+					Quantity: {{ item.quantity }}
+				</div>
+
+				<div>₹{{ "%.2f"|format(item.item_total) }}</div>
+			</div>
+
+			{% endfor %}
+
+			<div class="checkout-total">
+				Total Amount: ₹{{ "%.2f"|format(subtotal) }}
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}

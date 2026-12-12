@@ -1,0 +1,251 @@
+{% extends "base.html" %} {% block title %}Explore | FoodEase{% endblock %} {%
+block content %}
+
+<div class="explore-page">
+	<!-- ========================= -->
+	<!-- EXPLORE HERO -->
+	<!-- ========================= -->
+
+	<section class="explore-hero">
+		<div class="explore-hero-content">
+			<p class="explore-welcome">
+				Welcome to FoodEase, {{ current_user.name }} 👋
+			</p>
+
+			<h1>
+				What are you
+				<span>craving today?</span>
+			</h1>
+
+			<p>
+				Explore delicious food from restaurants around you and order your
+				favourites with ease.
+			</p>
+
+			<!-- Search -->
+			<div class="food-search">
+				<input
+					type="text"
+					id="foodSearch"
+					placeholder="Search food or restaurants..."
+					value="{{ search_query or '' }}"
+					onkeypress="handleSearch(event)"
+				/>
+
+				<button type="button" onclick="searchFood()">🔍 Search</button>
+			</div>
+		</div>
+	</section>
+
+	<!-- ========================= -->
+	<!-- RESTAURANTS -->
+	<!-- ========================= -->
+
+	<section class="explore-section restaurants-section">
+		<div class="section-heading">
+			<div>
+				<p class="section-label">
+					{% if search_query %} SEARCH RESULTS {% else %} DISCOVER {% endif %}
+				</p>
+
+				<h2>
+					{% if search_query %} Results for "{{ search_query }}" {% else %}
+					Popular Restaurants {% endif %}
+				</h2>
+			</div>
+
+			<a href="{{ url_for('customer.restaurants') }}" class="view-all-btn">
+				View All →
+			</a>
+		</div>
+		{% if search_query %}
+		<p class="search-result-count">
+			{{ restaurants|length }} {% if restaurants|length == 1 %} restaurant {%
+			else %} restaurants {% endif %} found
+		</p>
+		{% endif %}
+		<div class="restaurant-grid">
+			{% if restaurants %} {% for restaurant in restaurants %}
+
+			<div
+				class="explore-restaurant-card"
+				data-name="{{ restaurant.name|lower }}"
+			>
+				<!-- Restaurant Image -->
+
+				<div class="restaurant-image">
+					{% if restaurant.image %}
+
+					<img
+						src="{{ url_for('static', filename=restaurant.image) }}"
+						alt="{{ restaurant.name }}"
+					/>
+
+					{% else %}
+
+					<div class="restaurant-placeholder">🍴</div>
+
+					{% endif %}
+
+					<div class="rating-badge">
+						⭐ {{ "%.1f"|format(restaurant.rating) }}
+					</div>
+				</div>
+
+				<!-- Restaurant Information -->
+
+				<div class="restaurant-info">
+					<h3>{{ restaurant.name }}</h3><br></br>
+
+					{% if restaurant.description %}
+					<p class="restaurant-description">{{ restaurant.description }}</p>
+					{% endif %}
+
+					<div class="restaurant-meta">
+						<span> 🕒 {{ restaurant.delivery_time }} </span>
+
+						<span> ⭐ {{ "%.1f"|format(restaurant.rating) }} </span>
+					</div>
+
+					<a
+						href="{{ url_for('customer.restaurant_menu', restaurant_id=restaurant.id) }}"
+						class="menu-btn"
+					>
+						View Menu
+					</a>
+				</div>
+			</div>
+
+			{% endfor %} {% else %}
+
+			<div class="empty-state restaurant-empty">
+				{% if search_query %}
+
+				<div>🔍</div>
+
+				<h3>No Results Found</h3>
+
+				<p>
+					We couldn't find any restaurants or food items matching "<strong
+						>{{ search_query }}</strong
+					>".
+				</p>
+
+				<a href="{{ url_for('customer.explore') }}" class="menu-btn">
+					← View All Restaurants
+				</a>
+
+				{% else %}
+
+				<div>🏪</div>
+
+				<h3>No Restaurants Yet</h3>
+
+				<p>Restaurants will appear here once they are added to FoodEase.</p>
+
+				{% endif %}
+			</div>
+
+			{% endif %}
+		</div>
+	</section>
+
+	<!-- ========================= -->
+	<!-- WHY FOOD EASE -->
+	<!-- ========================= -->
+
+	<section class="why-food-ease">
+		<div class="why-heading">
+			<p class="section-label">FOODEASE</p>
+
+			<h2>
+				Everything you need for a
+				<span>better food experience.</span>
+			</h2>
+		</div>
+
+		<div class="benefits-grid">
+			<div class="benefit-card">
+				<div class="benefit-icon">🍽️</div>
+
+				<h3>Wide Food Choices</h3>
+
+				<p>
+					Discover different cuisines and delicious meals from multiple
+					restaurants.
+				</p>
+			</div>
+
+			<div class="benefit-card">
+				<div class="benefit-icon">⚡</div>
+
+				<h3>Easy Ordering</h3>
+
+				<p>
+					Find your favourite food and place your order through a simple
+					interface.
+				</p>
+			</div>
+
+			<div class="benefit-card">
+				<div class="benefit-icon">🔒</div>
+
+				<h3>Secure Experience</h3>
+
+				<p>
+					Your account and ordering experience are designed with security in
+					mind.
+				</p>
+			</div>
+
+			<div class="benefit-card">
+				<div class="benefit-icon">🚴</div>
+
+				<h3>Quick Delivery</h3>
+
+				<p>Check estimated delivery times before choosing your restaurant.</p>
+			</div>
+		</div>
+	</section>
+</div>
+
+<!-- ========================= -->
+<!-- SEARCH SCRIPT -->
+<!-- ========================= -->
+
+<script>
+	function searchFood() {
+		const searchInput = document.getElementById("foodSearch");
+		const searchText = searchInput.value.trim();
+
+		if (searchText === "") {
+			window.location.href = "{{ url_for('customer.explore') }}";
+			return;
+		}
+
+		window.location.href =
+			"{{ url_for('customer.explore') }}?q=" + encodeURIComponent(searchText);
+	}
+
+	function handleSearch(event) {
+		if (event.key === "Enter") {
+			searchFood();
+		}
+	}
+</script>
+{% if search_query %}
+<div class="search-results-info">
+	{% if result_count > 0 %}
+	<p>
+		Found <strong>{{ result_count }}</strong> restaurant(s) matching "<strong
+			>{{ search_query }}</strong
+		>"
+	</p>
+	{% else %}
+	<p class="no-results">
+		No restaurants or food items found for "<strong>{{ search_query }}</strong
+		>". Try another search.
+	</p>
+	{% endif %}
+</div>
+{% endif %} {% endblock %}

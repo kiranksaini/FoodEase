@@ -1,0 +1,189 @@
+{% extends "base.html" %} {% block title %}Admin Dashboard - FoodEase{% endblock
+%} {% block content %}
+
+<!-- Admin CSS -->
+<link
+	rel="stylesheet"
+	href="{{ url_for('static', filename='css/admin.css') }}"
+/>
+
+<div class="admin-container">
+	<!-- =========================
+	     ADMIN HEADER
+	========================== -->
+
+	<div class="admin-header">
+		<h1>FoodEase Admin Dashboard</h1>
+
+		<p>
+			Welcome back, {{ current_user.name }}. Manage your FoodEase platform from
+			here.
+		</p>
+
+		<span class="admin-badge"> Administrator </span>
+	</div>
+
+	<!-- =========================
+     STATISTICS
+========================== -->
+
+	<div class="stats-grid">
+		<div class="stat-card">
+			<h3>Total Users</h3>
+			<div class="stat-number">{{ total_users }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Customers</h3>
+			<div class="stat-number">{{ total_customers }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Administrators</h3>
+			<div class="stat-number">{{ total_admins }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Restaurants</h3>
+			<div class="stat-number">{{ total_restaurants }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Active Restaurants</h3>
+			<div class="stat-number">{{ active_restaurants }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Categories</h3>
+			<div class="stat-number">{{ total_categories }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Food Items</h3>
+			<div class="stat-number">{{ total_food_items }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Available Food</h3>
+			<div class="stat-number">{{ available_food_items }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Total Orders</h3>
+			<div class="stat-number">{{ total_orders }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Pending Orders</h3>
+			<div class="stat-number">{{ pending_orders }}</div>
+		</div>
+
+		<div class="stat-card">
+			<h3>Delivered Orders</h3>
+			<div class="stat-number">{{ delivered_orders }}</div>
+		</div>
+	</div>
+
+	<!-- =========================
+	     MANAGEMENT
+	========================== -->
+
+	<div class="admin-sections">
+		<!-- USER MANAGEMENT -->
+
+		<div class="admin-card">
+			<h2>User Management</h2>
+
+			<p>View customers and administrators and manage user roles.</p>
+
+			<div class="admin-buttons">
+				<a href="{{ url_for('admin.users') }}" class="admin-btn">
+					Manage Users
+				</a>
+			</div>
+		</div>
+
+		<!-- RESTAURANT MANAGEMENT -->
+
+		<div class="admin-card">
+			<h2>Restaurant Management</h2>
+
+			<p>
+				Add restaurants, update restaurant information and control availability.
+			</p>
+
+			<div class="admin-buttons">
+				<a href="{{ url_for('admin.restaurants') }}" class="admin-btn">
+					Manage Restaurants
+				</a>
+
+				<a
+					href="{{ url_for('admin.add_restaurant') }}"
+					class="admin-btn secondary"
+				>
+					+ Add Restaurant
+				</a>
+			</div>
+		</div>
+
+		<!-- CATEGORY MANAGEMENT -->
+
+		<div class="admin-card">
+			<h2>Category Management</h2>
+
+			<p>Manage food categories used throughout the FoodEase application.</p>
+
+			<div class="admin-buttons">
+				<a href="{{ url_for('admin.categories') }}" class="admin-btn">
+					Manage Categories
+				</a>
+
+				<a
+					href="{{ url_for('admin.add_category') }}"
+					class="admin-btn secondary"
+				>
+					+ Add Category
+				</a>
+			</div>
+		</div>
+
+		<!-- FOOD MANAGEMENT -->
+
+		<div class="admin-card">
+			<h2>Food Management</h2>
+
+			<p>Add food items to restaurants and control their availability.</p>
+
+			<div class="admin-buttons">
+				<a href="{{ url_for('admin.food_items') }}" class="admin-btn">
+					Manage Food
+				</a>
+
+				<a
+					href="{{ url_for('admin.add_food_item') }}"
+					class="admin-btn secondary"
+				>
+					+ Add Food
+				</a>
+			</div>
+		</div>
+
+		<!-- ORDER MANAGEMENT -->
+
+		<div class="admin-card">
+			<h2>Order Management</h2>
+
+			<p>
+				View customer orders, manage order status and track payment information.
+			</p>
+
+			<div class="admin-buttons">
+				<a href="{{ url_for('admin.orders') }}" class="admin-btn">
+					Manage Orders
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}

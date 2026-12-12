@@ -1,0 +1,134 @@
+{% extends "base.html" %} {% block title %}Complete Payment | FoodEase{%
+endblock %} {% block content %}
+
+<div class="payment-page">
+	<div class="payment-card">
+		<h2>Complete Your Payment 💳</h2>
+
+		<p>You're just one step away from enjoying your food!</p>
+
+		<div class="payment-details">
+			<h3>Order Summary</h3>
+
+			<p>
+				<strong>Order ID:</strong>
+				#{{ order.id }}
+			</p>
+
+			<p>
+				<strong>Customer:</strong>
+				{{ order.customer_name }}
+			</p>
+
+			<p>
+				<strong>Total Amount:</strong>
+				₹{{ "%.2f"|format(order.total_amount) }}
+			</p>
+
+			<p>
+				<strong>Payment Method:</strong>
+				Online Payment
+			</p>
+
+			<p>
+				<strong>Payment Status:</strong>
+				{{ order.payment_status }}
+			</p>
+		</div>
+
+		<button
+			id="pay-button"
+			type="button"
+			data-key="{{ razorpay_key_id }}"
+			data-amount="{{ amount_in_paise }}"
+			data-order-id="{{ order.razorpay_order_id }}"
+			data-order-number="{{ order.id }}"
+			data-customer-name="{{ order.customer_name }}"
+			data-customer-email="{{ order.email }}"
+			data-customer-phone="{{ order.phone }}"
+			data-verify-url="{{ url_for('customer.verify_payment', order_id=order.id) }}"
+		>
+			Pay ₹{{ "%.2f"|format(order.total_amount) }} Now
+		</button>
+
+		<p id="payment-message"></p>
+
+		<a href="{{ url_for('customer.view_cart') }}"> Return to Cart </a>
+	</div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+	const payButton = document.getElementById("pay-button");
+	const paymentMessage = document.getElementById("payment-message");
+
+	payButton.addEventListener("click", function () {
+		paymentMessage.innerText = "";
+
+		const options = {
+			key: payButton.dataset.key,
+
+			amount: Number(payButton.dataset.amount),
+
+			currency: "INR",
+
+			name: "FoodEase",
+
+			description: "FoodEase Order #" + payButton.dataset.orderNumber,
+
+			order_id: payButton.dataset.orderId,
+
+			prefill: {
+				name: payButton.dataset.customerName,
+				email: payButton.dataset.customerEmail,
+				contact: payButton.dataset.customerPhone,
+			},
+
+			theme: {
+				color: "#f26b21",
+			},
+
+			handler: function (response) {
+				paymentMessage.innerText = "Verifying your payment...";
+
+				fetch(payButton.dataset.verifyUrl, {
+					method: "POST",
+
+					headers: {
+						"Content-Type": "application/json",
+					},
+
+					body: JSON.stringify(response),
+				})
+					.then((response) => response.json())
+
+					.then((data) => {
+						if (data.success) {
+							window.location.href = data.redirect_url;
+						} else {
+							paymentMessage.innerText =
+								data.message || "Payment verification failed.";
+						}
+					})
+
+					.catch((error) => {
+						paymentMessage.innerText =
+							"Unable to verify payment. Please try again.";
+
+						console.error(error);
+					});
+			},
+		};
+
+		const razorpay = new Razorpay(options);
+
+		razorpay.on("payment.failed", function (response) {
+			paymentMessage.innerText =
+				"Payment failed: " + response.error.description;
+		});
+
+		razorpay.open();
+	});
+</script>
+{% endblock %}

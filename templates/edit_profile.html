@@ -1,0 +1,74 @@
+{% extends "base.html" %} {% block title %}Edit Profile - FoodEase{% endblock %}
+{% block content %}
+
+<div class="edit-profile-wrapper">
+	<div class="edit-profile-header">
+		<h1>Edit Profile ✏️</h1>
+
+		<p>Update your personal information and delivery details.</p>
+	</div>
+
+	<div class="edit-profile-card">
+		<div class="edit-profile-avatar">
+			{{ customer.name[0]|upper if customer.name else 'U' }}
+		</div>
+
+		<form method="POST" action="{{ url_for('customer.edit_profile') }}">
+			<!-- CUSTOMER NAME -->
+
+			<div class="form-group">
+				<label for="name">Full Name</label>
+
+				<input
+					type="text"
+					id="name"
+					name="name"
+					value="{{ customer.name }}"
+					maxlength="100"
+					required
+					placeholder="Enter your full name"
+				/>
+			</div>
+
+			<!-- CUSTOMER EMAIL -->
+
+			<div class="form-group">
+				<label for="email">Email Address</label>
+
+				<input type="email" id="email" value="{{ customer.email }}" readonly />
+
+				<p class="form-note">Your registered email cannot be changed here.</p>
+			</div>
+
+			<!-- DELIVERY ADDRESS -->
+
+			<div class="form-group">
+				<label for="saved_address"> Saved Delivery Address </label>
+
+				<textarea
+					id="saved_address"
+					name="saved_address"
+					placeholder="Enter your complete delivery address"
+				>
+{{ customer.saved_address or '' }}</textarea
+				>
+
+				<p class="form-note">
+					This address will be saved to your FoodEase account.
+				</p>
+			</div>
+
+			<!-- BUTTONS -->
+
+			<div class="form-buttons">
+				<button type="submit" class="save-btn">💾 Save Changes</button>
+
+				<a href="{{ url_for('customer.profile') }}" class="cancel-btn">
+					Cancel
+				</a>
+			</div>
+		</form>
+	</div>
+</div>
+
+{% endblock %}

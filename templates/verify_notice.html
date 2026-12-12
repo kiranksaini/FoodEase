@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+		<title>Verify Your Email | FoodEase</title>
+
+		<link
+			rel="stylesheet"
+			href="{{ url_for('static', filename='css/style.css') }}"
+		/>
+	</head>
+
+	<body>
+		<div class="verification-page">
+			<div class="verification-card">
+				<div class="verification-icon">✉️</div>
+
+				<h1>Check Your Email</h1>
+
+				<p>We've sent a verification link to:</p>
+
+				<strong> {{ email }} </strong>
+
+				<p>
+					Please open your Gmail inbox and click the verification link to
+					activate your FoodEase account.
+				</p>
+
+				<a href="{{ url_for('auth.login') }}"> Go to Login </a>
+			</div>
+		</div>
+	</body>
+</html>

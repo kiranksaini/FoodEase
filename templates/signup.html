@@ -1,0 +1,92 @@
+{% extends "base.html" %} {% block title %} Sign Up | FoodEase {% endblock %} {%
+block content %}
+
+<section class="auth-page">
+	<div class="auth-card signup-card">
+		<!-- Logo -->
+
+		<div class="auth-icon">🍴</div>
+
+		<!-- Heading -->
+
+		<h1>Create Your Account</h1>
+
+		<p class="auth-subtitle">
+			Join FoodEase and start ordering your favourite food.
+		</p>
+
+		<!-- Signup Form -->
+
+		<form method="POST" action="{{ url_for('auth.signup') }}">
+			<!-- Name -->
+
+			<div class="form-group">
+				<label for="name"> Full Name </label>
+
+				<input
+					type="text"
+					id="name"
+					name="name"
+					placeholder="Enter your full name"
+					autocomplete="name"
+					required
+				/>
+			</div>
+
+			<!-- Email -->
+
+			<div class="form-group">
+				<label for="email"> Email Address </label>
+
+				<input
+					type="email"
+					id="email"
+					name="email"
+					placeholder="Enter your Gmail address"
+					autocomplete="email"
+					required
+				/>
+			</div>
+
+			<!-- Password -->
+
+			<div class="form-group">
+				<label for="password"> Password </label>
+
+				<input
+					type="password"
+					id="password"
+					name="password"
+					placeholder="Create a password"
+					autocomplete="new-password"
+					required
+				/>
+			</div>
+
+			<!-- Submit -->
+
+			<button type="submit" class="auth-submit-btn">Create Account</button>
+		</form>
+
+		<!-- Verification information -->
+
+		<div class="verification-hint">
+			<span>📧</span>
+
+			<p>
+				After creating your account, we'll send a verification link to your
+				email address.
+			</p>
+		</div>
+
+		<!-- Login -->
+
+		<p class="auth-switch">
+			Already have an account?
+
+			<a href="{{ url_for('auth.login') }}"> Login </a>
+		</p>
+	</div>
+</section>
+
+{% endblock %}
