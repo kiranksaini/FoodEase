@@ -10,8 +10,8 @@ from flask import (
 )
 
 from flask_login import login_user, logout_user, login_required
+from extensions import mail
 import os
-import resend
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from models.models import db, User
@@ -46,15 +46,6 @@ def send_verification_email(user):
         _external=True
     )
 
-    # Get Resend API key
-    api_key = os.getenv("RESEND_API_KEY")
-
-    if not api_key:
-        raise Exception("RESEND_API_KEY is missing!")
-
-    # Configure Resend
-    resend.api_key = api_key
-
     # Email content
     email_body = f"""
     <h2>Welcome to FoodEase, {user.name}!</h2>
@@ -82,16 +73,20 @@ def send_verification_email(user):
     <p>Regards,<br>FoodEase Team</p>
     """
 
-    # Send email using Resend
-    response = resend.Emails.send({
-        "from": "FoodEase <onboarding@resend.dev>",
-        "to": [user.email],
-        "subject": "Verify Your FoodEase Account",
-        "html": email_body
-    })
+    # Create email message
+    from flask_mail import Message
 
-    print("RESEND EMAIL SENT:", response)
+    message = Message(
+        subject="Verify Your FoodEase Account",
+        recipients=[user.email],
+        html=email_body,
+        sender=os.getenv("MAIL_USERNAME")
+    )
 
+    # Send email using Gmail SMTP
+    mail.send(message)
+
+    print("GMAIL VERIFICATION EMAIL SENT:", user.email)
 
 # =========================================================
 # SIGNUP

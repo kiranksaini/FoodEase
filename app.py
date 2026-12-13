@@ -9,6 +9,8 @@ from models.models import db, User, Order, OrderItem, Category
 from routes.auth import auth
 from routes.customer import customer
 from routes.admin import admin
+from dotenv import load_dotenv
+load_dotenv()
 
 
 # Create Flask application
