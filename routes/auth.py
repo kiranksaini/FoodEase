@@ -6,11 +6,12 @@ from flask import (
     redirect,
     url_for,
     flash,
-    current_app
+   
 )
 
 from flask_login import login_user, logout_user, login_required
-from flask_mail import Message
+import os
+import resend
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from models.models import db, User
@@ -45,36 +46,51 @@ def send_verification_email(user):
         _external=True
     )
 
-    # Create email message
-    message = Message(
-        subject="Verify Your FoodEase Account",
-        sender=current_app.config["MAIL_DEFAULT_SENDER"],
-        recipients=[user.email]
-    )
+    # Get Resend API key
+    api_key = os.getenv("RESEND_API_KEY")
 
-    message.body = f"""
-Hello {user.name},
+    if not api_key:
+        raise Exception("RESEND_API_KEY is missing!")
 
-Welcome to FoodEase!
+    # Configure Resend
+    resend.api_key = api_key
 
-Thank you for creating your account.
+    # Email content
+    email_body = f"""
+    <h2>Welcome to FoodEase, {user.name}!</h2>
 
-Please verify your email address by clicking the link below:
+    <p>Thank you for creating your FoodEase account.</p>
 
-{verification_link}
+    <p>Please click the button below to verify your email address.</p>
 
-After verification, you will be able to log in to your FoodEase account.
+    <a href="{verification_link}"
+       style="
+       display:inline-block;
+       padding:12px 24px;
+       background-color:#f26b21;
+       color:white;
+       text-decoration:none;
+       border-radius:6px;
+       ">
+       Verify My Email
+    </a>
 
-If you did not create this account, you can safely ignore this email.
+    <p>If the button does not work, use this link:</p>
 
-Regards,
-FoodEase Team
-"""
+    <p>{verification_link}</p>
 
-   
+    <p>Regards,<br>FoodEase Team</p>
+    """
 
-    # Send email
-    mail.send(message)
+    # Send email using Resend
+    response = resend.Emails.send({
+        "from": "FoodEase <onboarding@resend.dev>",
+        "to": [user.email],
+        "subject": "Verify Your FoodEase Account",
+        "html": email_body
+    })
+
+    print("RESEND EMAIL SENT:", response)
 
 
 # =========================================================
